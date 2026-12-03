@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" width="1000" role="img" aria-label="Pipeline: get data, load raw, clean, check, flag failures, build retention tables, analyse in R, publish report">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#6E6A61"/></marker></defs>
+<rect width="1000" height="360" fill="#F4F1EA"/>
+<text x="20" y="24" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">One command rebuilds everything, from raw data to report</text>
+<rect x="20" y="40" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="20" y="40" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="50" cy="66" r="13" fill="#1E4D3B"/><text x="50" y="71" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">1</text>
+<text x="72" y="71" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Get the data</text>
+<text x="40" y="102" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">WildChat-1M, 14 files</text>
+<text x="40" y="124" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">838K real chats</text>
+<rect x="275" y="40" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="275" y="40" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="305" cy="66" r="13" fill="#1E4D3B"/><text x="305" y="71" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">2</text>
+<text x="327" y="71" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Load raw</text>
+<text x="295" y="102" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">Into DuckDB, untouched</text>
+<text x="295" y="124" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Nobody edits this layer</text>
+<rect x="530" y="40" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="530" y="40" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="560" cy="66" r="13" fill="#1E4D3B"/><text x="560" y="71" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">3</text>
+<text x="582" y="71" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Clean and reshape</text>
+<text x="550" y="102" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">SQL: chats, messages, users</text>
+<text x="550" y="124" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">17 exact duplicates removed</text>
+<rect x="785" y="40" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="785" y="40" width="6" height="104" rx="3" fill="#D49B35"/>
+<circle cx="815" cy="66" r="13" fill="#D49B35"/><text x="815" y="71" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">4</text>
+<text x="837" y="71" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Data checks</text>
+<text x="805" y="102" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">Run after each load</text>
+<text x="805" y="124" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Any failure stops the run</text>
+<rect x="785" y="210" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="785" y="210" width="6" height="104" rx="3" fill="#C85A32"/>
+<circle cx="815" cy="236" r="13" fill="#C85A32"/><text x="815" y="241" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">5</text>
+<text x="837" y="241" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Failure flags</text>
+<text x="805" y="272" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">Readable rules on wording</text>
+<text x="805" y="294" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Refusal, strong pushback</text>
+<rect x="530" y="210" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="530" y="210" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="560" cy="236" r="13" fill="#1E4D3B"/><text x="560" y="241" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">6</text>
+<text x="582" y="241" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Retention tables</text>
+<text x="550" y="272" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">Came back within 7 days?</text>
+<text x="550" y="294" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Time until the next chat</text>
+<rect x="275" y="210" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="275" y="210" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="305" cy="236" r="13" fill="#1E4D3B"/><text x="305" y="241" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">7</text>
+<text x="327" y="241" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Statistics in R</text>
+<text x="295" y="272" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">Rates and 95% ranges</text>
+<text x="295" y="294" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Survival curves, models</text>
+<rect x="20" y="210" width="215" height="104" rx="6" fill="#FAF8F3" stroke="#DCD6C8"/>
+<rect x="20" y="210" width="6" height="104" rx="3" fill="#1E4D3B"/>
+<circle cx="50" cy="236" r="13" fill="#1E4D3B"/><text x="50" y="241" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-size="14" fill="#FAF8F3">8</text>
+<text x="72" y="241" font-family="Besley,Georgia,serif" font-size="17" font-weight="600" fill="#1A1917">Report</text>
+<text x="40" y="272" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#1A1917">One static page</text>
+<text x="40" y="294" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" fill="#6E6A61">Totals and rates only</text>
+<line x1="237" y1="92" x2="271" y2="92" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="492" y1="92" x2="526" y2="92" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="747" y1="92" x2="781" y2="92" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="892.5" y1="146" x2="892.5" y2="206" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="783" y1="262" x2="749" y2="262" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="528" y1="262" x2="494" y2="262" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="273" y1="262" x2="239" y2="262" stroke="#6E6A61" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="20" y="346" font-family="IBM Plex Sans,Arial,sans-serif" font-size="12" fill="#6E6A61">Built with DuckDB, SQL, Python and R. English chats only in the main analysis. Gold = stop point, rust = rule-based labels.</text></svg>

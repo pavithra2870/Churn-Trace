@@ -1,0 +1,32 @@
+phrase,strength
+"that's wrong",strong
+"that is wrong",strong
+"this is wrong",strong
+"it's wrong",strong
+"you're wrong",strong
+"you are wrong",strong
+"still wrong",strong
+"wrong answer",strong
+"that's incorrect",strong
+"that is incorrect",strong
+"this is incorrect",strong
+"that's not correct",strong
+"that is not correct",strong
+"that's not right",strong
+"that is not right",strong
+"not what i asked",strong
+"not what i wanted",strong
+"not what i meant",strong
+"that's not what i",strong
+"that is not what i",strong
+"you didn't answer",strong
+"you did not answer",strong
+"you didn't understand",strong
+"you misunderstood",strong
+"you made a mistake",strong
+"you didn't",weak
+"you did not",weak
+"incorrect",weak
+"wrong",weak
+"try again",weak
+"that's not",weak

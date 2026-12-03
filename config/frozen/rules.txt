@@ -1,0 +1,16 @@
+FROZEN FAILURE RULES, ROUND 2 (frozen 2026-12-02)
+Text is lower-cased, apostrophes removed, other punctuation turned into spaces, spaces squeezed.
+Phrases are matched as whole words. English phrase lists only.
+
+Refusal : a phrase from the refusal list appears in the first 300 characters of the FIRST assistant reply,
+          and that whole reply is 300 characters or shorter.
+Pushback: a STRONG phrase from the pushback list appears in the first 300 characters of a user message after the first
+          (chats with 2+ turns only).
+Any failure: Refusal or Pushback.
+Repeat is dropped.
+
+Side checks only (never the main analysis): weak pushback phrases, refusal without the length rule,
+refusal in any reply, wider window (5000 characters).
+A flag stays in the main analysis only if at least 70% of its hand-checked hits are right.
+This is the last revision round. A flag under 70% becomes a side check.
+Labelling in round 2: the student labels the flagged chats, Claude labels the unflagged sample.

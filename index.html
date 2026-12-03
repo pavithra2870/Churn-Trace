@@ -1,0 +1,356 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Do chatbot refusals affect user retention? A 7-day study | ChurnTrace</title>
+<meta name='description' content='A 7-day retention study on real chatbot conversations (WildChat-1M). After a refusal in a first chat, 27 in 100 people came back, against about 39 in 100. An association, not proof of cause.'>
+<meta name='keywords' content='user retention, chatbot, churn analysis, product analytics, survival analysis, DuckDB, SQL, R, WildChat'>
+<meta name='robots' content='index, follow'>
+<meta name='theme-color' content='#1E4D3B'>
+<link rel='canonical' href='https://pavithra2870.github.io/Churn-Trace/'>
+<link rel='icon' type='image/svg+xml' href='favicon.svg'>
+<meta property='og:type' content='article'>
+<meta property='og:site_name' content='ChurnTrace'>
+<meta property='og:title' content='After a bad answer, do people stop coming back?'>
+<meta property='og:description' content='A 7-day retention study on real chatbot conversations. Refusals go with fewer people returning.'>
+<meta property='og:url' content='https://pavithra2870.github.io/Churn-Trace/'>
+<meta property='og:image' content='https://pavithra2870.github.io/Churn-Trace/output/figures/return_rates.png'>
+<meta property='og:image:alt' content='Seven-day return rates after a refusal and after pushback, with ranges'>
+<meta name='twitter:card' content='summary_large_image'>
+<script type='application/ld+json'>{"@context":"https://schema.org","@type":"Article","headline":"After a bad answer, do people stop coming back?","description":"A 7-day retention study on real chatbot conversations.","url":"https://pavithra2870.github.io/Churn-Trace/","image":"https://pavithra2870.github.io/Churn-Trace/output/figures/return_rates.png","isBasedOn":"https://huggingface.co/datasets/allenai/WildChat-1M","inLanguage":"en"}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--bg:#F4F1EA;--card:#FAF8F3;--line:#DCD6C8;--ink:#1A1917;--muted:#6E6A61;--pine:#1E4D3B;--rust:#C85A32;--ochre:#D49B35;--ox:#9E2A2B;--m:clamp(20px,4.5vw,64px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans',Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.65;font-size:17px}
+h1,h2,h3{font-family:Besley,Georgia,serif;font-weight:600;line-height:1.2}b{font-weight:600}a{color:var(--pine)}
+.nav{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.nav .in{max-width:1480px;margin:0 auto;padding:0 var(--m);height:50px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:Besley,Georgia,serif;font-weight:600;font-size:1.15em;color:var(--pine);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;background:var(--pine);border-radius:3px;display:inline-block}
+.nav a.l{color:var(--ink);text-decoration:none;font-size:.9em;margin-left:22px}.nav a.l:hover{color:var(--pine);text-decoration:underline}
+.nav .rows{max-width:1480px;margin:0 auto;padding:0 var(--m) 6px}.nav .row{display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;border-top:1px solid var(--line);padding:5px 0;scrollbar-width:thin}
+.nav .row a{font-size:.82em;color:var(--ink);text-decoration:none;padding:3px 10px;border-radius:6px}.nav .row a:hover{background:var(--pine);color:var(--card)}.nav .row a:hover em{color:var(--card)}
+.nav .row a.group{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--pine);min-width:84px;padding-left:0}.nav .row a.group:hover{background:none;text-decoration:underline;color:var(--pine)}
+.nav em{font-style:normal;font-family:'IBM Plex Mono',Consolas,monospace;font-size:.85em;color:var(--muted);margin-right:6px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 var(--m)}
+.hero{padding:84px 0 40px}.eyebrow{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.76em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.hero h1{font-size:clamp(2.2em,5.4vw,3.7em);margin:0 0 .35em;color:var(--ink);max-width:16em}
+.lead{font-size:1.28em;max-width:34em;color:var(--ink);margin:0 0 .6em}.sub{color:var(--muted);max-width:40em;margin:0}
+.strip{display:flex;flex-wrap:wrap;gap:14px 48px;align-items:flex-end;margin:36px 0 8px}
+.strip>div{padding:0}
+.strip .n{font-family:'IBM Plex Mono',Consolas,monospace;font-size:1.35em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--pine)}.strip .t{color:var(--muted);font-size:.8em}
+.storyhead{padding-top:56px;border-top:1px solid var(--line);margin-top:28px;margin-bottom:12px}.big-h{font-size:clamp(1.7em,3.6vw,2.5em);max-width:20em;margin:.1em 0 .2em}
+section.story{padding:44px 0 30px;display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:56px;border-top:1px solid var(--line)}
+.sh{position:sticky;top:110px;align-self:start}section.story h2{font-size:1.5em;margin:.1em 0 0}
+.sb>*{margin-top:0}.sb>*+*{margin-top:26px}.prose p{max-width:60ch;margin:0 0 .9em}.prose.wide p{max-width:none}
+.g2,.g4,.g5,.stats{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(6,minmax(0,1fr))}.g5>.card{grid-column:span 2}.g5>.card:nth-child(n+4){grid-column:span 3}
+.stack,.stats2{display:grid;gap:14px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h4{font-family:Besley,Georgia,serif;font-size:1.08em;margin:.25em 0 .5em;line-height:1.25;color:var(--ink)}.card p{margin:0;font-size:.92em;color:#3a3833}
+.card .cl{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.panel h3{margin:0 0 .6em;color:var(--pine);font-size:1.15em}.panel p{margin:.6em 0}
+.find{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:start;padding:30px 0 6px;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:0}.ft h3{margin:0 0 .5em;font-size:1.25em;color:var(--pine)}.ft p{margin:0 0 .8em;max-width:46ch}.fm .fig{margin:0}
+img{max-width:100%}.fm>img{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}.wideimgs{display:grid;gap:16px}.wideimgs img{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}.tw{overflow-x:auto}.g3,.gauto{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.gauto{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.results section.story h2{margin:.1em 0 0;border:0;padding:0}.results .sb table{margin:0}.results .sb caption{padding-top:8px}
+.hero .eyebrow a{color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+.btn{display:inline-block;margin-top:18px;margin-right:12px;padding:9px 16px;border:1px solid var(--pine);border-radius:8px;color:var(--pine);text-decoration:none;font-size:.9em;font-weight:500}.btn:hover{background:var(--pine);color:var(--card)}ul.plain{padding-left:1.1em}ul.plain li{margin:.5em 0}
+.choices{margin:1.2em 0}.choices dt{font-weight:600;margin-top:1.1em;color:var(--pine)}.choices dd{margin:.2em 0 0 0}
+.fig{margin:0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}.fig img{margin:0;border:0;width:100%}
+.fig figcaption{color:var(--muted);font-size:.85em;margin-top:8px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.stat .big{font-family:'IBM Plex Mono',Consolas,monospace;font-size:2em;font-variant-numeric:tabular-nums;color:var(--ink)}.stat.ox .big{color:var(--ox)}.stat.pine .big{color:var(--pine)}.stat .small{color:var(--muted);font-size:.85em}
+.note{border:1px solid var(--ochre);background:#FBF4E1;border-radius:8px;padding:12px 16px}.note span{font-family:'IBM Plex Mono',monospace;font-size:.75em;text-transform:uppercase;letter-spacing:.08em;margin-right:8px}
+.results{margin-top:56px;padding-top:36px;border-top:1px solid var(--line)}
+.results h2{font-size:1.5em;margin:2.2em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+.results>p,.results>ul{max-width:900px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.pair img{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:0}.pair .tw{margin:0}.results .rh{font-size:clamp(1.7em,3.6vw,2.5em);border:0;margin:.1em 0 .3em}
+table{border-collapse:collapse;margin:1.2em 0;font-size:.86em;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;font-variant-numeric:tabular-nums}
+td{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.92em}td:first-child{font-family:'IBM Plex Sans',sans-serif}
+th{background:var(--bg);font-weight:600}caption{caption-side:bottom;text-align:left;color:var(--muted);padding-top:5px;font-size:.92em}
+.results>img{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:1em 0;padding:8px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-family:'IBM Plex Mono',Consolas,monospace;font-size:.78em}
+details{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.4em 1em}summary{cursor:pointer;font-weight:600;color:var(--pine)}
+.foot{color:var(--muted);font-size:.85em;padding:40px 0 60px}
+.tabs{margin-left:auto;display:flex;gap:4px}
+.tab{text-decoration:none;color:var(--ink);font-size:.9em;font-weight:500;padding:4px 20px;border-radius:7px}.tab-story{background:var(--pine);color:var(--card)}
+.results,.row-results{display:none!important}
+body:has(.results:target,.results :target) .results{display:block!important}body:has(.results:target,.results :target) .row-results{display:flex!important}
+body:has(.results:target,.results :target) #story,body:has(.results:target,.results :target) .row-story{display:none!important}
+body:has(.results:target,.results :target) .tab-story{background:none;color:var(--ink)}body:has(.results:target,.results :target) .tab-results{background:var(--pine);color:var(--card)}
+.results{margin-top:0;border-top:0}
+.next{border-top:1px solid var(--line);margin-top:36px;padding:48px 0 12px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.next p{font-family:Besley,Georgia,serif;font-size:1.4em;margin:0}.go{background:var(--pine);color:var(--card);text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:600}.go:hover{background:var(--ink)}
+#story,section.story,#results{scroll-margin-top:110px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.find{grid-template-columns:1fr}}
+@media(max-width:900px){.g3{grid-template-columns:1fr}section.story{grid-template-columns:1fr}.sh{position:static}.g2{grid-template-columns:1fr}.g5{grid-template-columns:1fr}.g5>.card,.g5>.card:nth-child(n+4){grid-column:auto}}
+@media(max-width:720px){.strip,.stats{grid-template-columns:1fr}}
+.ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ledger li{display:grid;grid-template-columns:64px minmax(0,300px) minmax(0,1fr);column-gap:32px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
+.ledger.plainrows li{grid-template-columns:minmax(0,396px) minmax(0,1fr)}
+.ledger .no{font-family:'IBM Plex Mono',Consolas,monospace;font-size:1.5em;color:var(--rust);line-height:1}
+.ledger h4{font-family:Besley,Georgia,serif;font-size:1.25em;line-height:1.3;margin:0}
+.ledger p{margin:0;max-width:62ch}
+@media(max-width:900px){.ledger li,.ledger.plainrows li{grid-template-columns:1fr;row-gap:8px}}
+</style></head><body>
+<nav class='nav'><div class='in'><a class='brand' href='#story'><i></i>ChurnTrace</a><div class='tabs'><a class='tab tab-story' href='#story'>Story</a><a class='tab tab-results' href='#results'>Results</a></div><a class='l' href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a></div><div class='rows'><div class='row row-story'><a href='#s01'><em>1</em>Question</a><a href='#s02'><em>2</em>Data</a><a href='#s03'><em>3</em>Pipeline</a><a href='#s04'><em>4</em>Users and returns</a><a href='#s05'><em>5</em>Failure</a><a href='#s06'><em>6</em>Findings</a><a href='#s07'><em>7</em>What went wrong</a><a href='#s08'><em>8</em>Limits</a><a href='#s09'><em>9</em>Next steps</a></div><div class='row row-results'><a href='#r1'><em>1</em>Answer</a><a href='#r2'><em>2</em>Return rates</a><a href='#r3'><em>3</em>Time to return</a><a href='#r5'><em>4</em>Fix first</a><a href='#limits'><em>5</em>Cannot tell</a></div></div></nav>
+<main class='wrap' id='top'><div id='story'><header class='hero'><p class='eyebrow'>A 7-day retention study &middot; <a href='https://huggingface.co/datasets/allenai/WildChat-1M'>WildChat-1M</a></p>
+<h1>After a bad answer, do people stop coming back?</h1>
+<p class='lead'>A chatbot team can see who left. It usually cannot see which answer came right before they went. I tried to find out, using real chats.</p>
+<p class='sub'>This page tells the story of the project first, then gives the full results.</p>
+<p style='margin:0'><a class='btn' href='https://github.com/pavithra2870/Churn-Trace'>Code on GitHub</a><a class='btn' href='https://huggingface.co/datasets/allenai/WildChat-1M'>Dataset on Hugging Face</a></p>
+<div class='strip'><div><div class='n'>837,972</div><div class='t'>chats analysed</div></div><div><div class='n'>229,017</div><div class='t'>estimated users (an estimate, not people)</div></div><div><div class='n'>2023-04-09 to 2024-04-29</div><div class='t'>period covered</div></div></div></header>
+<section class='story' id='s01'><div class='sh'><p class='eyebrow'>01 &middot; The question</p><h2>Who leaves after a bad answer?</h2></div><div class='sb'>
+<div class='g2'>
+<div class='prose'>
+<p>A chatbot team can see that people left. It usually cannot see which answer came right before they went.</p>
+<p>So I turned that into one plain question. When someone's first chat goes badly, are they less likely to start another chat within seven days than someone whose first chat went fine?</p></div>
+<div class='stack'>
+<div class='card'><p class='cl'>Who would use it</p><h4>A product manager for a chatbot</h4><p>Wants to know which kind of failure costs the most returning users, so they know what to fix first.</p></div>
+<div class='card'><p class='cl'>Who would use it</p><h4>An analyst</h4><p>Wants a method they can rerun on their own chat logs.</p></div>
+</div>
+</div>
+</div></section>
+<section class='story' id='s02'><div class='sh'><p class='eyebrow'>02 &middot; The data</p><h2>Real chats, with real limits</h2></div><div class='sb'>
+<div class='prose wide'><p>I used WildChat-1M: real conversations between people and ChatGPT models, collected through a free chatbot and shared publicly by Allen AI. I used the public version, which has toxic chats removed. It holds about 838,000 chats between April 2023 and April 2024. It can tell me how real people used a chatbot and whether a chat was followed by another one. It cannot tell me much else.</p></div>
+<div class='g4'>
+<div class='card'><p class='cl'>Limit</p><h4>One free chatbot</h4><p>Used by people who chose to try it. It does not represent all AI users.</p></div>
+<div class='card'><p class='cl'>Limit</p><h4>No real user IDs</h4><p>Only a scrambled IP address and some browser details, so I never know who a person is.</p></div>
+<div class='card'><p class='cl'>Limit</p><h4>English only</h4><p>My failure rules are written in English, so the main analysis uses English chats only.</p></div>
+<div class='card'><p class='cl'>Limit</p><h4>Maybe not the launch</h4><p>The first day of the data already looks like normal traffic.</p></div>
+</div>
+</div></section>
+<section class='story' id='s03'><div class='sh'><p class='eyebrow'>03 &middot; The pipeline</p><h2>From raw data to this page</h2></div><div class='sb'>
+<div class='g2'>
+<div class='prose'><p>The raw data goes into a local database. Everything after that is built from it, so any mistake can be redone from the start. Automatic checks run after each load, and the run stops if one fails.</p></div>
+<div class='prose'><p>The failure labels come from rules I can read. The statistics are done in R. The aim is one command that rebuilds everything from the raw data.</p></div>
+</div>
+<figure class='fig'><img src='output/figures/pipeline.svg' alt='Pipeline from raw data to report in eight steps'><figcaption>The eight steps. Gold marks the stop point, rust marks the rule-based labels.</figcaption></figure>
+</div></section>
+<section class='story' id='s04'><div class='sh'><p class='eyebrow'>04 &middot; Users and returns</p><h2>Five choices, and what each one protects against</h2></div><div class='sb'>
+<div class='prose wide'><p>The question depends on two words: user and came back. Each choice below protects the result from a specific mistake.</p></div>
+<div class='g5'>
+<div class='card'><p class='cl'>Choice 1</p><h4>A user is an estimate</h4><p>I built a user key from the scrambled IP address plus the browser details. One key can be several people, and one person can have several keys. I reran the main comparison with two other definitions, IP only and IP plus browser plus language. The result held.</p></div>
+<div class='card'><p class='cl'>Choice 2</p><h4>Came back = a new chat after the last message</h4><p>A chat starts at its first message and ends at its last. The person came back if the same key starts a new chat strictly after that end, within seven days. A chat starting in the same second does not count. This keeps the tail of one conversation from counting as a return.</p></div>
+<div class='card'><p class='cl'>Choice 3</p><h4>A full seven days of follow-up</h4><p>Chats too close to the end of the data are left out and counted. Otherwise someone would look like they never returned just because the data stopped.</p></div>
+<div class='card'><p class='cl'>Choice 4</p><h4>A four-week warm-up</h4><p>People first seen in the opening weeks may be old users, not new ones. I removed them from the main result and show the result both ways.</p></div>
+<div class='card'><p class='cl'>Choice 5</p><h4>First chats only</h4><p>Heavy users hit more failures just because they chat more, and they also come back more. The top 1% of keys own about a third of all chats. A first chat gives everyone the same history: none.</p></div>
+</div>
+<figure class='fig'><img src='output/figures/timeline.svg' alt='Timeline showing a chat, its seven-day window, and the three outcomes'><figcaption>What counts as coming back, and who is left out.</figcaption></figure>
+</div></section>
+<section class='story' id='s05'><div class='sh'><p class='eyebrow'>05 &middot; Failure</p><h2>What counts as a bad answer</h2></div><div class='sb'>
+<div class='g2'>
+<div class='prose'>
+<p>I looked for two signs of a bad answer. Each one is a simple word search that I can read, not a model.</p>
+<p><b>Refusal:</b> the chatbot says no to a request. I count it when the first reply is only a few lines long and has a phrase such as &quot;I'm sorry, but I can't&quot;.</p>
+<p><b>Pushback:</b> the person tells the chatbot it got something wrong. I count it when one of their follow-up messages has a phrase such as &quot;that's wrong&quot; or &quot;not what I asked&quot;.</p></div>
+<div class='stats2'>
+<div class='stat pine'><div class='big'>23 of 25</div><div class='small'>chats picked by the refusal search really were the chatbot saying no (checked by me). With only 25 checked, the true share could be 75% to 98%.</div></div>
+<div class='stat pine'><div class='big'>19 of 25</div><div class='small'>chats picked by the pushback search really were someone saying the answer was wrong (checked by me). With only 25 checked, the true share could be 57% to 89%.</div></div>
+<div class='stat ox'><div class='big'>Only ~10 in 100</div><div class='small'>Out of every 100 bad answers, my two searches catch about 10 and miss about 90. This is a rough estimate.</div></div>
+</div>
+</div>
+<div>
+<div class='card'><p class='cl'>The test</p><h4>Can a word search be trusted?</h4><p>A search can pick up the wrong chats. So for each one, I checked 25 chats it had picked to see if they really were bad answers. I used a search only if at least 7 in 10 were. I set that rule before looking at who came back.</p><p style='margin-top:.7em'>My first searches failed this test. I fixed them once and tested again on new chats. The numbers above are from that second test.</p></div>
+</div>
+</div></section>
+<section class='story' id='s06'><div class='sh'><p class='eyebrow'>06 &middot; What I found</p><h2>A clear gap for refusals, and a question mark for pushback</h2></div><div class='sb'>
+<div class='stats'>
+<div class='stat ox'><div class='big'>27.0%</div><div class='small'>of people whose first chat got a refusal started another chat within 7 days (1,199 people).</div></div>
+<div class='stat pine'><div class='big'>38.7%</div><div class='small'>of people whose first chat showed no sign of a bad answer started another chat within 7 days (101,264 people).</div></div>
+<div class='stat '><div class='big'>10 fewer</div><div class='small'>people in every 100 came back after a refusal, once chat length, chatbot version and week are allowed for (likely between 8 and 13).</div></div>
+<div class='stat '><div class='big'>Can't tell</div><div class='small'>whether pushback matters. Only 103 people pushed back in their first chat, which is too few.</div></div>
+</div>
+<div class='find'><div class='ft'>
+<h3>After a refusal, fewer people came back</h3>
+<p>Picture two people trying the chatbot for the first time. One is told no. The other gets no refusal and no complaint shows up. This chart compares how often people like them started another chat within a week: 27 in 100 against about 39 in 100.</p>
+<p>In the left half, each dot is that share. The line through a dot shows how far off it could be. The two do not overlap. The right half is the same comparison for pushback.</p>
+</div><div class='fm'>
+<figure class='fig'><img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent with no failure flagged. Strong pushback: 36 percent against 37 percent, with a wide range.'><figcaption>How many came back within a week. Higher is better. First chats, English only.</figcaption></figure>
+</div></div>
+<div class='find'><div class='ft'>
+<h3>Waiting longer does not close the gap</h3>
+<p>Maybe people who were told no just come back later? This chart checks that by following them for 30 days instead of 7.</p>
+<p>Read it left to right: days since the first chat. The higher a line, the more people have come back by that day. The red line (refusal) stays below the green line (no refusal or complaint found) the whole way.</p>
+</div><div class='fm'>
+<figure class='fig'><img src='output/figures/survival_M1.png' alt='Share who have come back over 30 days, refusal against no failure'><figcaption>Share who have come back, day by day. The shading shows how far off each line could be.</figcaption></figure>
+</div></div>
+<div class='find'><div class='ft'>
+<h3>Pushback: I can't tell</h3>
+<p>There are only 103 first chats with strong pushback. After adjusting, the gap is -5.6 points, with a range from -14.9 to +3.7. That range includes no effect and it includes a large drop. This is not a finding of no effect. It is not enough data.</p>
+</div><div class='fm'>
+<figure class='fig'><img src='output/figures/survival_M2.png' alt='Share who have come back over 30 days, strong pushback against no failure'><figcaption>The curves overlap and the band is wide.</figcaption></figure>
+</div></div>
+<div class='find'><div class='ft'>
+<h3>Counting every chat gives a much smaller difference</h3>
+<p>So far I looked only at each person's first chat. When I count every chat, a refusal goes with only about 2 fewer people in 100 coming back within a week, not 10.</p>
+<p>One clue: after a refusal, a new chat within an hour was more common (62.5% against 55.7% with no refusal), which is consistent with people retrying. I checked this only after seeing the mismatch, so it is exploratory. I trust the first-chat number more, because nobody has a history with the chatbot yet.</p>
+</div><div class='fm'>
+<div class='tw'><table><caption>Both designs side by side. Ranges for all chats allow for one person appearing many times.</caption><tr><th>Design</th><th>Group</th><th>Came back: group</th><th>Came back: no failure</th><th>Gap after adjusting (points)</th><th>Speed of return (hazard ratio)</th></tr><tr><td>First chats (main)</td><td>Refusal</td><td>27.0% (24.6 to 29.6)</td><td>38.7% (38.4 to 39.0)</td><td>-10.3 (-12.9 to -7.8)</td><td>0.68 (0.62 to 0.76)</td></tr><tr><td>All chats</td><td>Refusal</td><td>72.7% (67.5 to 77.3)</td><td>74.4% (73.1 to 75.6)</td><td>-2.4 (-3.4 to -1.4)</td><td>1.38 (1.19 to 1.60)</td></tr><tr><td>First chats (main)</td><td>Strong pushback</td><td>35.9% (27.3 to 45.5)</td><td>37.1% (36.7 to 37.6)</td><td>-5.6 (-14.9 to 3.7)</td><td>0.91 (0.67 to 1.23)</td></tr><tr><td>All chats</td><td>Strong pushback</td><td>63.2% (57.7 to 68.3)</td><td>68.1% (67.1 to 69.1)</td><td>-4.9 (-9.3 to -0.6)</td><td>0.85 (0.75 to 0.96)</td></tr></table></div>
+</div></div>
+<div class='find'><div class='ft'>
+<h3>Does the result survive other choices?</h3>
+<p>I had to make judgement calls, so I changed them and compared refusals again. I guessed who is who in two other ways, kept the people from the first four weeks, and left out the heaviest users. Each time, about 10 fewer people in 100 came back after a refusal.</p>
+<p>Pushback stayed unclear in those reruns. Counting every chat, it went with about 5 fewer in 100 (likely between 0.6 and 9.3). People who only wrote words like &quot;wrong&quot; came back more often, and I have not tested why. The full table is in the Results view.</p>
+</div><div class='fm'>
+<div class='tw'><table><caption>Refusal only, adjusted gap in points and speed of return. Every row is a robustness check, not the main result.</caption><tr><th>Robustness check</th><th>Chats: group / comparison</th><th>Gap after adjusting</th><th>Hazard ratio</th></tr><tr><td>warm-up users kept</td><td>1,307 / 109,126</td><td>-10.6 (-13.1 to -8.2)</td><td>0.69 (0.62 to 0.76)</td></tr><tr><td>heavy keys removed</td><td>1,187 / 99,939</td><td>-10.3 (-12.8 to -7.8)</td><td>0.68 (0.61 to 0.76)</td></tr><tr><td>user = IP only</td><td>1,030 / 79,809</td><td>-10.2 (-12.9 to -7.5)</td><td>0.67 (0.60 to 0.75)</td></tr><tr><td>user = IP + browser + language</td><td>1,276 / 108,234</td><td>-10.8 (-13.2 to -8.4)</td><td>0.65 (0.59 to 0.73)</td></tr></table></div>
+</div></div>
+</div></section>
+<section class='story' id='s07'><div class='sh'><p class='eyebrow'>07 &middot; What went wrong</p><h2>Three things I got wrong or changed</h2></div><div class='sb'>
+<ol class='ledger'>
+<li><span class='no'>01</span><h4>Repeated chat ids</h4><p>About 1.4% of chat ids repeated. I first planned to keep the earliest copy. Then I saw they were not copies: they were different visits that shared a short text, often from other people. Now only rows with the same id, IP address, browser and exact second count as duplicates. That removed 17 rows.</p></li>
+<li><span class='no'>02</span><h4>A sampling plan I rejected</h4><p>To go fast I had planned to sample 2,000 chats per file. That would have thrown away users' later chats and broken the return analysis, so I loaded everything.</p></li>
+<li><span class='no'>03</span><h4>Flags that failed</h4><p>Round one missed my own bar, as described above. I fixed the rules once, tested on fresh chats, and dropped the repeat flag.</p></li>
+</ol>
+</div></section>
+<section class='story' id='s08'><div class='sh'><p class='eyebrow'>08 &middot; Limits</p><h2>What this cannot tell us</h2></div><div class='sb'>
+<ul class='ledger plainrows'>
+<li><h4>Association, not cause</h4><p>People who hit failures may differ in ways I cannot see.</p></li>
+<li><h4>The gap may be understated</h4><p>The flags catch only a small share of real failures, so the &quot;no failure flagged&quot; group still holds many bad chats.</p></li>
+<li><h4>Two comparisons, no correction</h4><p>I tested refusal and strong pushback and did not adjust for testing twice.</p></li>
+<li><h4>Estimated user, one chatbot, English</h4><p>See the data section above.</p></li>
+</ul>
+</div></section>
+<section class='story' id='s09'><div class='sh'><p class='eyebrow'>09 &middot; Next and for a team</p><h2>What I would do next, and what I would tell a team</h2></div><div class='sb'>
+<div class='g2'>
+<div class='panel'><h3>What I would do next</h3><ul class='plain'>
+<li>Collect more chats with pushback, because 103 is too few to say anything.</li>
+<li>Write rules for politely worded refusals, which make up many of the misses.</li>
+<li>Add other languages.</li>
+<li>To claim cause I would need an experiment: for example, change how a refusal is worded for a random half of users and compare their return rates.</li></ul></div>
+<div class='panel'><h3>What I would tell a chatbot team</h3>
+<p>This is an association, not proof. With that said, here is what I would do.</p>
+<p>Start with the times your chatbot says no. People who got a no in their first chat came back less: about 10 fewer in every 100. It is not common, about 1 in every 80 first chats.</p>
+<p>Read some of those replies. Was saying no needed? Also look for polite ones that my word search misses.</p>
+<p>Do not act on pushback yet. Collect more data first.</p>
+<p class='note'><span>Note</span> These figures describe people who saw a flagged failure. They do not show that the failure made anyone leave.</p>
+</div>
+</div>
+</div></section>
+<div class='next'><p>That is the story. The numbers, tables and charts are next.</p><a class='go' href='#results'>Get to the results</a></div></div>
+<div class='results' id='results'><p class='eyebrow'>The results in full</p><h2 class='rh'>Results</h2>
+<section class='story' id='r1'><div class='sh'><p class='eyebrow'>Part 1</p><h2>The question and the answer</h2></div><div class='sb'>
+<p style='font-family:Besley,Georgia,serif;font-size:1.65em;line-height:1.35;max-width:32ch;margin:0'>When someone's first chat with a chatbot goes badly, are they less likely to start another chat within 7 days?</p>
+<div style='border-top:2px solid var(--ink);padding-top:22px;max-width:68ch'><p style='margin-top:0'><b>Yes, for refusals.</b> When the chatbot said no in someone's first chat, 27 in 100 started another chat within a week. With no sign of a bad answer, about 39 in 100 did. Comparing similar chats, that is about 10 fewer people in every 100 (likely between 8 and 13).</p><p style='margin-top:.7em'><b>Can't tell for pushback</b> (someone saying the answer was wrong). Only 103 people did that, which is too few.</p><p style='margin-top:.7em'>This shows the two things go together. It does not prove the bad answer made anyone leave.</p></div>
+</div></section>
+<section class='story' id='r2'><div class='sh'><p class='eyebrow'>Part 2</p><h2>How many came back within a week?</h2></div><div class='sb'>
+<h3>1. Who is counted</h3>
+<p><b>Who is counted: 102,565 people, one chat each.</b> I used only each person's first chat, and only if there were 7 more days of data to see whether they came back.</p>
+<p>I left out people who showed up in the first four weeks of the data, because they may have been using the chatbot already. I also left out 103,742 first chats in other languages: my word searches only read English.</p>
+<p>&quot;No failure flagged&quot; means neither search found anything. It does not mean the chat went well, because the searches miss most bad answers.</p>
+<img src='output/figures/funnel.svg' alt='Funnel from 837,972 chats to the groups compared' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<h3>2. What counts as coming back</h3>
+<p>Starting a new chat within 7 days after the last message of the first one.</p>
+<img src='output/figures/timeline.svg' alt='Timeline showing came back, did not come back, and left out' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<h3>3. The answer</h3>
+<p><b>Refusal: fewer people came back.</b> 27 in 100, against about 39 in 100 when no bad answer was found.</p>
+<p><b>Pushback: can't tell.</b> 36 in 100 against 37 in 100. Only 103 people pushed back, which is too few. That does not mean pushback has no effect.</p>
+<p>In the chart, each dot is the share who came back. The line through a dot shows how far off it could be. Left half: refusal. Right half: pushback.</p>
+<img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent. Pushback: 36 percent against 37 percent, with a wide range.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<h3>4. The same answer as numbers</h3>
+<div class='tw'><table><caption>Pushback needs a second message, so it is compared only with chats of 2 or more turns (a turn is one question and its answer).</caption><tr><th>Group (first chat)</th><th>People</th><th>Came back within 7 days</th><th>Likely range</th></tr><tr><td>No bad answer found</td><td>101,264</td><td>38.7%</td><td>38.4% to 39.0%</td></tr><tr><td>Refusal</td><td>1,199</td><td>27.0%</td><td>24.6% to 29.6%</td></tr><tr><td>No bad answer found, 2 or more turns</td><td>42,081</td><td>37.1%</td><td>36.7% to 37.6%</td></tr><tr><td>Pushback</td><td>103</td><td>35.9%</td><td>27.3% to 45.5%</td></tr></table></div>
+<div class='tw'><table><caption>Similar chats means the same chatbot version, a similar length and the same week.</caption><tr><th>Difference per 100 people</th><th>As counted</th><th>Comparing similar chats</th><th>Likely range</th></tr><tr><td>Refusal</td><td>11.7 fewer</td><td>10.3 fewer</td><td>7.8 to 12.9 fewer</td></tr><tr><td>Pushback</td><td>1.2 fewer</td><td>5.6 fewer</td><td>14.9 fewer to 3.7 more</td></tr></table></div>
+<h3>5. What if every chat is counted, not just the first?</h3>
+<p>After a refusal, fewer still came back, but the difference is much smaller: about 2 in 100 instead of 10. I treat the first-chat answer as the main one, because nobody has a history with the chatbot yet.</p>
+<div class='tw'><table><caption>The counts for every chat also compare people with a similar number of earlier chats.</caption><tr><th>What is counted</th><th>Bad answer</th><th>Came back after it</th><th>Came back with none found</th><th>Difference per 100, similar chats</th></tr><tr><td>First chats (main)</td><td>Refusal</td><td>27.0%</td><td>38.7%</td><td>10.3 fewer</td></tr><tr><td>Every chat</td><td>Refusal</td><td>72.7%</td><td>74.4%</td><td>2.4 fewer</td></tr><tr><td>First chats (main)</td><td>Pushback</td><td>35.9%</td><td>37.1%</td><td>5.6 fewer (can't tell)</td></tr><tr><td>Every chat</td><td>Pushback</td><td>63.2%</td><td>68.1%</td><td>4.9 fewer</td></tr></table></div>
+<details><summary>Technical tables (odds ratios, hazard ratios and all ranges)</summary>
+<div class='tw'><table><tr><th>Group</th><th>Chats</th><th>Came back within 7 days</th><th>Share</th><th>95% range</th></tr><tr><td>No failure flagged</td><td>101,264</td><td>39,196</td><td>38.7%</td><td>38.4 to 39.0</td></tr><tr><td>Refusal</td><td>1,199</td><td>324</td><td>27.0%</td><td>24.6 to 29.6</td></tr><tr><td>No failure flagged, 2+ turns only</td><td>42,081</td><td>15,625</td><td>37.1%</td><td>36.7 to 37.6</td></tr><tr><td>Strong pushback (2+ turns)</td><td>103</td><td>37</td><td>35.9%</td><td>27.3 to 45.5</td></tr></table></div>
+<div class='tw'><table><caption>Gaps are in percentage points. 'After adjusting' accounts for the chatbot model, the number of turns and the start week.</caption><tr><th>Comparison</th><th>Gap in points</th><th>Gap after adjusting</th><th>Odds ratio after adjusting</th></tr><tr><td>Refusal vs no failure flagged</td><td>-11.7 (-14.1 to -9.1)</td><td>-10.3 (-12.9 to -7.8)</td><td>0.62 (0.54 to 0.70)</td></tr><tr><td>Strong pushback vs no failure flagged (2+ turns)</td><td>-1.2 (-9.8 to 8.4)</td><td>-5.6 (-14.9 to 3.7)</td><td>0.79 (0.52 to 1.18)</td></tr></table></div>
+<div class='tw'><table><caption>Ranges for all chats allow for one person appearing many times, which is why they are wide.</caption><tr><th>Design</th><th>Group</th><th>Came back: group</th><th>Came back: no failure</th><th>Gap after adjusting (points)</th><th>Speed of return (hazard ratio)</th></tr><tr><td>First chats (main)</td><td>Refusal</td><td>27.0% (24.6 to 29.6)</td><td>38.7% (38.4 to 39.0)</td><td>-10.3 (-12.9 to -7.8)</td><td>0.68 (0.62 to 0.76)</td></tr><tr><td>All chats</td><td>Refusal</td><td>72.7% (67.5 to 77.3)</td><td>74.4% (73.1 to 75.6)</td><td>-2.4 (-3.4 to -1.4)</td><td>1.38 (1.19 to 1.60)</td></tr><tr><td>First chats (main)</td><td>Strong pushback</td><td>35.9% (27.3 to 45.5)</td><td>37.1% (36.7 to 37.6)</td><td>-5.6 (-14.9 to 3.7)</td><td>0.91 (0.67 to 1.23)</td></tr><tr><td>All chats</td><td>Strong pushback</td><td>63.2% (57.7 to 68.3)</td><td>68.1% (67.1 to 69.1)</td><td>-4.9 (-9.3 to -0.6)</td><td>0.85 (0.75 to 0.96)</td></tr></table></div>
+</details>
+<details><summary>Robustness checks (not the main result): show table</summary>
+<div class='tw'><table><caption>Each row repeats the main comparison with one change. Gaps are in percentage points. Every result is shown, including the null ones.</caption><tr><th>Robustness check</th><th>Group</th><th>Chats: group / comparison</th><th>Gap in points</th><th>Gap after adjusting</th><th>Hazard ratio</th></tr><tr><td>warm-up users kept</td><td>Refusal</td><td>1,307 / 109,126</td><td>-11.8 (-14.1 to -9.3)</td><td>-10.6 (-13.1 to -8.2)</td><td>0.69 (0.62 to 0.76)</td></tr><tr><td>warm-up users kept</td><td>Strong pushback</td><td>119 / 46,569</td><td>+0.9 (-7.3 to 9.9)</td><td>-3.8 (-12.5 to 5.0)</td><td>0.95 (0.72 to 1.25)</td></tr><tr><td>heavy keys removed</td><td>Refusal</td><td>1,187 / 99,939</td><td>-11.7 (-14.1 to -9.1)</td><td>-10.3 (-12.8 to -7.8)</td><td>0.68 (0.61 to 0.76)</td></tr><tr><td>heavy keys removed</td><td>Strong pushback</td><td>103 / 41,619</td><td>-0.5 (-9.1 to 9.1)</td><td>-4.9 (-14.2 to 4.4)</td><td>0.93 (0.69 to 1.26)</td></tr><tr><td>user = IP only</td><td>Refusal</td><td>1,030 / 79,809</td><td>-11.4 (-14.0 to -8.6)</td><td>-10.2 (-12.9 to -7.5)</td><td>0.67 (0.60 to 0.75)</td></tr><tr><td>user = IP only</td><td>Strong pushback</td><td>72 / 33,752</td><td>+0.9 (-9.4 to 12.4)</td><td>-4.4 (-15.6 to 6.9)</td><td>0.93 (0.66 to 1.32)</td></tr><tr><td>user = IP + browser + language</td><td>Refusal</td><td>1,276 / 108,234</td><td>-12.4 (-14.7 to -10.0)</td><td>-10.8 (-13.2 to -8.4)</td><td>0.65 (0.59 to 0.73)</td></tr><tr><td>user = IP + browser + language</td><td>Strong pushback</td><td>113 / 45,510</td><td>-2.0 (-10.0 to 7.1)</td><td>-6.5 (-15.2 to 2.2)</td><td>0.88 (0.66 to 1.19)</td></tr><tr><td>any failure (refusal or strong pushback)</td><td>Any failure</td><td>1,301 / 101,264</td><td>-11.0 (-13.4 to -8.5)</td><td>-10.1 (-12.5 to -7.6)</td><td>0.70 (0.64 to 0.78)</td></tr><tr><td>weak pushback phrases only</td><td>Weak pushback</td><td>577 / 40,967</td><td>+8.2 (4.1 to 12.3)</td><td>+3.9 (-0.2 to 7.9)</td><td>1.11 (0.99 to 1.25)</td></tr><tr><td>refusal at any reply length</td><td>Refusal, any length</td><td>2,452 / 99,439</td><td>-11.7 (-13.5 to -9.9)</td><td>-10.9 (-12.7 to -9.1)</td><td>0.67 (0.62 to 0.72)</td></tr></table></div>
+<p>Weak pushback (words like &quot;wrong&quot; on their own) goes the other way: those chats come back more. The reason is untested. The weak-pushback and any-length refusal rows use side-check flags that were never meant for the main result.</p></details>
+<details><summary>How &quot;came back&quot; is computed (SQL): show code</summary><pre>-- Step 6: retention tables. This file is a template: the runner fills in the user-key definition
+-- (@SUFFIX@ @KEYCOL@ @USERS@) and runs it once per definition (main = IP + user-agent, IP only, IP + user-agent + language).
+--
+-- Definitions (fixed by the student before any return rate was built):
+--   A chat STARTS at its first message and ENDS at its last message. (The raw chat time is the LAST message.)
+--   "Came back" = the same user key starts a NEW chat strictly after this chat's end, within 7 days.
+--   A chat starting in the same second as the end does not count.
+--   A chat needs 7 full days of follow-up (end + 7 days &lt;= end of the data), otherwise returned_7d is NULL (left out).
+--   Warm-up = users first seen in the first 28 days of the data. They are flagged, never removed.
+SET TimeZone = 'UTC';
+CREATE SCHEMA IF NOT EXISTS retention;
+
+-- Data window and chat start/end times (shared by all three user-key definitions).
+CREATE TABLE IF NOT EXISTS retention.chat_times AS
+SELECT chat_key, min(msg_ts) AS start_ts, max(msg_ts) AS end_ts FROM clean.turns GROUP BY chat_key;
+
+CREATE TABLE IF NOT EXISTS retention.bounds AS
+SELECT min(start_ts) AS data_start, max(end_ts) AS data_end,
+       min(start_ts) + INTERVAL 28 DAY AS warmup_end, 7 AS followup_days
+FROM retention.chat_times;
+
+DROP TABLE IF EXISTS retention.chat_returns@SUFFIX@;
+CREATE TABLE retention.chat_returns@SUFFIX@ AS
+WITH base AS (
+  SELECT c.chat_key, c.@KEYCOL@ AS user_key, t.start_ts, t.end_ts,
+         c.language, c.model, c.turns, u.is_heavy AS user_is_heavy,
+         f.flag_refusal, f.flag_pushback, f.flag_any
+  FROM clean.chats c
+  JOIN retention.chat_times t USING (chat_key)
+  JOIN @USERS@ u ON u.user_key = c.@KEYCOL@
+  JOIN labels.chat_flags f USING (chat_key)
+),
+ordered AS (
+  SELECT *,
+         row_number() OVER (PARTITION BY user_key ORDER BY start_ts, chat_key) - 1 AS prior_chats,
+         min(start_ts) OVER (PARTITION BY user_key) AS user_first_start
+  FROM base
+),
+nxt AS (   -- the earliest chat of the same user that starts strictly after this chat ends
+  SELECT a.chat_key, b.start_ts AS next_start_ts
+  FROM base a ASOF LEFT JOIN base b ON a.user_key = b.user_key AND a.end_ts &lt; b.start_ts
+)
+SELECT o.chat_key, o.user_key, o.start_ts, o.end_ts,
+       date_trunc('week', o.start_ts)::DATE                             AS week_start,
+       o.language, o.model, o.turns, o.user_is_heavy,
+       o.flag_refusal, o.flag_pushback, o.flag_any,
+       o.prior_chats, (o.prior_chats = 0)                               AS is_first_chat,
+       o.user_first_start, (o.user_first_start &lt; b.warmup_end)          AS user_first_in_warmup,
+       n.next_start_ts,
+       (epoch(n.next_start_ts) - epoch(o.end_ts)) / 3600.0              AS hours_to_return,
+       (n.next_start_ts IS NOT NULL)                                    AS returned_any,
+       (o.end_ts + INTERVAL 7 DAY &lt;= b.data_end)                        AS has_followup,
+       CASE WHEN o.end_ts + INTERVAL 7 DAY &lt;= b.data_end
+            THEN (n.next_start_ts IS NOT NULL AND n.next_start_ts &lt;= o.end_ts + INTERVAL 7 DAY) END AS returned_7d,
+       -- for survival curves: days until the return, or days watched without one (censored)
+       COALESCE(epoch(n.next_start_ts), epoch(b.data_end)) / 86400.0 - epoch(o.end_ts) / 86400.0 AS days_observed
+FROM ordered o JOIN nxt n USING (chat_key) CROSS JOIN retention.bounds b;</pre></details>
+</div></section>
+<section class='story' id='r3'><div class='sh'><p class='eyebrow'>Part 3</p><h2>How soon did people come back?</h2></div><div class='sb'>
+<p>The 7-day number is one moment. Here I follow the same people for 30 days after their first chat.</p>
+<p><b>How to read the charts:</b> days go left to right. The higher a line, the more people have started another chat by that day. Red is the group with the bad answer, green is the group with none found. The shading shows how far off a line could be. The dashed line marks day 7.</p>
+<h3>1. Refusal: the red line stays lower</h3>
+<p>People who got a no came back less, from the first day to day 30.</p>
+<img src='output/figures/survival_M1.png' alt='Refusal line stays below the no-failure line for 30 days.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<h3>2. Pushback: can't tell</h3>
+<p>The two lines cross and the red shading is wide, because only 103 people pushed back.</p>
+<img src='output/figures/survival_M2.png' alt='Pushback and no-failure lines overlap; wide shading.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<h3>3. The same lines as numbers</h3>
+<div class='tw'><table><caption>Out of 100 people, how many had started another chat by each day. The brackets show the likely range.</caption><tr><th>Group</th><th>Day 1</th><th>Day 3</th><th>Day 7</th><th>Day 14</th><th>Day 30</th></tr><tr><td>Refusal</td><td>24.6% (22.1 to 27.0)</td><td>26.1% (23.6 to 28.5)</td><td>27.0% (24.5 to 29.5)</td><td>27.9% (25.4 to 30.4)</td><td>28.1% (25.5 to 30.6)</td></tr><tr><td>No failure flagged</td><td>34.0% (33.7 to 34.3)</td><td>36.7% (36.4 to 37.0)</td><td>38.7% (38.4 to 39.0)</td><td>39.8% (39.5 to 40.1)</td><td>40.6% (40.3 to 40.9)</td></tr><tr><td>Strong pushback</td><td>30.1% (20.7 to 38.4)</td><td>35.9% (26.0 to 44.5)</td><td>35.9% (26.0 to 44.5)</td><td>37.9% (27.8 to 46.6)</td><td>39.9% (29.6 to 48.7)</td></tr><tr><td>No failure flagged, 2+ turns</td><td>31.0% (30.6 to 31.5)</td><td>34.6% (34.1 to 35.0)</td><td>37.1% (36.7 to 37.6)</td><td>38.5% (38.0 to 38.9)</td><td>39.3% (38.8 to 39.8)</td></tr></table></div>
+<h3>4. How quickly did they come back?</h3>
+<p>Take two equal groups who have not come back yet: one was told no, one was not. In the time it takes 100 people in the second group to return, only about <b>68</b> in the first group do (likely 62 to 76).</p>
+<p>For pushback the figure is 91, but it could be anywhere from 67 to 123. Since that includes 100, I can't tell whether pushback changes anything.</p>
+<p style='color:var(--muted);font-size:.88em'>Technical name: hazard ratio (0.68 for refusal, 0.91 for pushback), comparing similar chats. The "100 and 68" is an approximate way to read it, at any given moment.</p>
+<h3>5. An odd result when every chat is counted</h3>
+<p>Counting every chat, not just first chats, the refusal score is 1.38, which means faster. Yet slightly fewer people had come back by day 7 (72.7% against 74.4%).</p>
+<p>One clue: after a refusal, more chats were followed by a new one within an hour (62.5% against 55.7%). That is consistent with people asking again straight away. First chats do not show this: after a refusal, fewer came back at 1 hour, 1 day and 7 days.</p>
+<div class='tw'><table><caption>EXPLORATORY: I made this check after seeing the odd result, not before. It shows when people came back, not why.</caption><tr><th>Design</th><th>Group</th><th>Chats</th><th>New chat within 1 hour</th><th>Within 1 day</th><th>Within 7 days</th></tr><tr><td>first chats</td><td>Refusal</td><td>1,199</td><td>19.7%</td><td>24.6%</td><td>27.0%</td></tr><tr><td>first chats</td><td>No failure</td><td>101,264</td><td>26.1%</td><td>34.0%</td><td>38.7%</td></tr><tr><td>all chats</td><td>Refusal</td><td>5,054</td><td>62.5%</td><td>69.1%</td><td>72.7%</td></tr><tr><td>all chats</td><td>No failure</td><td>463,088</td><td>55.7%</td><td>68.7%</td><td>74.4%</td></tr></table></div>
+</div></section>
+<section class='story' id='r5'><div class='sh'><p class='eyebrow'>Part 4</p><h2>What to fix first</h2></div><div class='sb'><ul class='ledger plainrows'>
+<li><h4>Refusals</h4><p>They are the only failure type with a clear gap: about 10.3 fewer people per 100 came back within 7 days. They are also the most common flagged failure: of 5,531 English chats with any flag, 5,156 were refusals, about 1.1% of all 478,498 English chats. Among first chats, 1,199 of 102,565 (about 1.2%) had one. In count terms the gap is about 124 returns among those 1,199 chats; that is the size of the gap, not proof of what caused it.</p></li>
+<li><h4>Pushback</h4><p>It cannot be ranked yet: 103 chats is too few. Collecting more chats would be the first thing to do before acting on it.</p></li>
+<li><h4>First step</h4><p>A sensible first step, on association alone, is to review short refusals, since they show the clearest gap, and to look at the soft refusals the rules miss.</p></li>
+</ul></div></section>
+<section class='story' id='limits'><div class='sh'><p class='eyebrow'>Part 5</p><h2>What the data cannot tell us</h2></div><div class='sb'><div class='gauto'>
+<div class='card'><p><b>Cause.</b> It cannot show that a failure made someone leave. People who hit failures may differ in ways we cannot see.</p></div>
+<div class='card'><p><b>People.</b> A &quot;user&quot; is an estimate built from a scrambled IP address plus browser details. One key can be several people, and one person can have several keys. Results were rerun with two other definitions of a user and the picture held.</p></div>
+<div class='card'><p><b>Failures.</b> The flags are rules. They are fairly accurate when they fire but miss most real failures, and I checked their accuracy on only 25 chats each.</p></div>
+<div class='card'><p><b>Languages.</b> Only English is analysed, because the rules are written in English. 103,742 first chats in other languages are excluded, not counted as &quot;no failure&quot;.</p></div>
+<div class='card'><p><b>Who is in the data.</b> One free chatbot, one period (2023-04-09 to 2024-04-29), people who chose to use it. It is not all AI users, and the data may not start at the chatbot's launch.</p></div>
+<div class='card'><p><b>Time.</b> People near the end of the data have less time to return, so chats without a full 7 days of follow-up are left out.</p></div>
+<div class='card'><p><b>Small groups.</b> Strong pushback has only 103 first chats, so its range is wide.</p></div>
+</div></div></section>
+</div><p class='foot'>Data: <a href='https://huggingface.co/datasets/allenai/WildChat-1M'>WildChat-1M</a> (ODC-BY). Code: <a href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a>.</p></main><script>function go(){var e=document.getElementById(location.hash.slice(1));if(e)setTimeout(function(){e.scrollIntoView({behavior:'instant'})},60)}addEventListener('hashchange',go);addEventListener('load',function(){go();document.fonts.ready.then(go);setTimeout(go,400)})</script></body></html>

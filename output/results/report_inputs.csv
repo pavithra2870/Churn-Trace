@@ -1,0 +1,17 @@
+item,value
+data_start,2023-04-09
+data_end,2024-04-29
+raw_rows,837989
+removed_rule_1,Duplicate: same chat id + IP + user-agent + exact time|17
+removed_rule_2,Info only: kept chats whose raw id is shared with another kept chat (not removed)|0
+chats_after_cleaning,837972
+english_chats,478498
+estimated_users_main_key,229017
+first_chats_all,229017
+users_with_7d_followup,225211
+followup_users_in_warmup_removed,18904
+main_population_english,102565
+main_population_excluded_non_english,103742
+english_chats_refusal_flag,5156
+english_chats_pushback_only_flag,375
+english_chats_any_flag,5531
