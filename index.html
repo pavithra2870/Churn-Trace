@@ -85,15 +85,36 @@ body:has(.results:target,.results :target) .tab-story{background:none;color:var(
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.find{grid-template-columns:1fr}}
 @media(max-width:900px){.g3{grid-template-columns:1fr}section.story{grid-template-columns:1fr}.sh{position:static}.g2{grid-template-columns:1fr}.g5{grid-template-columns:1fr}.g5>.card,.g5>.card:nth-child(n+4){grid-column:auto}}
 @media(max-width:720px){.strip,.stats{grid-template-columns:1fr}}
-.ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.sb>*+.ledger{margin-top:28px}
 .ledger li{display:grid;grid-template-columns:64px minmax(0,300px) minmax(0,1fr);column-gap:32px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
 .ledger.plainrows li{grid-template-columns:minmax(0,396px) minmax(0,1fr)}
 .ledger .no{font-family:'IBM Plex Mono',Consolas,monospace;font-size:1.5em;color:var(--rust);line-height:1}
 .ledger h4{font-family:Besley,Georgia,serif;font-size:1.25em;line-height:1.3;margin:0}
 .ledger p{margin:0;max-width:62ch}
 @media(max-width:900px){.ledger li,.ledger.plainrows li{grid-template-columns:1fr;row-gap:8px}}
+.burger{display:none}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){
+section.story,.g2,.g3,.find,.ledger li,.ledger.plainrows li{grid-template-columns:minmax(0,1fr)}.sb,.sh,.ft,.fm{min-width:0}section.story{row-gap:22px}
+.nav .in{height:auto;min-height:56px;flex-wrap:wrap}
+.burger{display:block;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;padding:10px}
+.burger span,.burger span::before,.burger span::after{display:block;width:24px;height:2px;background:var(--ink);content:'';position:relative}
+.burger span::before{position:absolute;top:-7px}.burger span::after{position:absolute;top:7px}
+.nav.open{max-height:100vh;overflow-y:auto}
+.nav .tabs,.nav .in>a.l,.nav .rows{display:none}
+.nav.open .tabs{display:flex;width:100%;margin:4px 0}.nav.open .tab{flex:1;text-align:center;padding:10px;border:1px solid var(--line)}
+.nav.open .rows{display:block}.nav .row{flex-direction:column;align-items:stretch;white-space:normal;gap:0;overflow:visible}
+.nav .row a{font-size:1em;padding:12px 4px;border-bottom:1px solid var(--line);border-radius:0}
+.nav.open .in>a.l{display:block;order:5;width:100%;margin:0;padding:12px 4px}
+#story,section.story,#results{scroll-margin-top:64px}
+}
+@media(max-width:720px){
+body{font-size:16px;overflow-wrap:break-word}.hero{padding:40px 0 24px}.strip .n{white-space:normal}
+.next{flex-direction:column;align-items:flex-start}.go,.btn{display:block;width:100%;text-align:center;margin-right:0}
+.scroll img{min-width:620px}.scroll::after{content:'Swipe sideways to see the whole chart';display:block;position:sticky;left:0;font-size:.75em;color:var(--muted);margin-top:4px}
+.tw table{min-width:520px}.fig{padding:8px}
+}
 </style></head><body>
-<nav class='nav'><div class='in'><a class='brand' href='#story'><i></i>ChurnTrace</a><div class='tabs'><a class='tab tab-story' href='#story'>Story</a><a class='tab tab-results' href='#results'>Results</a></div><a class='l' href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a></div><div class='rows'><div class='row row-story'><a href='#s01'><em>1</em>Question</a><a href='#s02'><em>2</em>Data</a><a href='#s03'><em>3</em>Pipeline</a><a href='#s04'><em>4</em>Users and returns</a><a href='#s05'><em>5</em>Failure</a><a href='#s06'><em>6</em>Findings</a><a href='#s07'><em>7</em>What went wrong</a><a href='#s08'><em>8</em>Limits</a><a href='#s09'><em>9</em>Next steps</a></div><div class='row row-results'><a href='#r1'><em>1</em>Answer</a><a href='#r2'><em>2</em>Return rates</a><a href='#r3'><em>3</em>Time to return</a><a href='#r5'><em>4</em>Fix first</a><a href='#limits'><em>5</em>Cannot tell</a></div></div></nav>
+<nav class='nav'><div class='in'><a class='brand' href='#story'><i></i>ChurnTrace</a><button class='burger' type='button' aria-label='Menu' aria-expanded='false'><span></span></button><div class='tabs'><a class='tab tab-story' href='#story'>Story</a><a class='tab tab-results' href='#results'>Results</a></div><a class='l' href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a></div><div class='rows'><div class='row row-story'><a href='#s01'><em>1</em>Question</a><a href='#s02'><em>2</em>Data</a><a href='#s03'><em>3</em>Pipeline</a><a href='#s04'><em>4</em>Users and returns</a><a href='#s05'><em>5</em>Failure</a><a href='#s06'><em>6</em>Findings</a><a href='#s07'><em>7</em>What went wrong</a><a href='#s08'><em>8</em>Limits</a><a href='#s09'><em>9</em>Next steps</a></div><div class='row row-results'><a href='#r1'><em>1</em>Answer</a><a href='#r2'><em>2</em>Return rates</a><a href='#r3'><em>3</em>Time to return</a><a href='#r5'><em>4</em>Fix first</a><a href='#limits'><em>5</em>Cannot tell</a></div></div></nav>
 <main class='wrap' id='top'><div id='story'><header class='hero'><p class='eyebrow'>A 7-day retention study &middot; <a href='https://huggingface.co/datasets/allenai/WildChat-1M'>WildChat-1M</a></p>
 <h1>After a bad answer, do people stop coming back?</h1>
 <p class='lead'>A chatbot team can see who left. It usually cannot see which answer came right before they went. I tried to find out, using real chats.</p>
@@ -113,19 +134,19 @@ body:has(.results:target,.results :target) .tab-story{background:none;color:var(
 </div></section>
 <section class='story' id='s02'><div class='sh'><p class='eyebrow'>02 &middot; The data</p><h2>Real chats, with real limits</h2></div><div class='sb'>
 <div class='prose wide'><p>I used WildChat-1M: real conversations between people and ChatGPT models, collected through a free chatbot and shared publicly by Allen AI. I used the public version, which has toxic chats removed. It holds about 838,000 chats between April 2023 and April 2024. It can tell me how real people used a chatbot and whether a chat was followed by another one. It cannot tell me much else.</p></div>
-<div class='g4'>
-<div class='card'><p class='cl'>Limit</p><h4>One free chatbot</h4><p>Used by people who chose to try it. It does not represent all AI users.</p></div>
-<div class='card'><p class='cl'>Limit</p><h4>No real user IDs</h4><p>Only a scrambled IP address and some browser details, so I never know who a person is.</p></div>
-<div class='card'><p class='cl'>Limit</p><h4>English only</h4><p>My failure rules are written in English, so the main analysis uses English chats only.</p></div>
-<div class='card'><p class='cl'>Limit</p><h4>Maybe not the launch</h4><p>The first day of the data already looks like normal traffic.</p></div>
-</div>
+<ul class='ledger plainrows'>
+<li><h4>One free chatbot</h4><p>Used by people who chose to try it. It does not represent all AI users.</p></li>
+<li><h4>No real user IDs</h4><p>Only a scrambled IP address and some browser details, so I never know who a person is.</p></li>
+<li><h4>English only</h4><p>My failure rules are written in English, so the main analysis uses English chats only.</p></li>
+<li><h4>Maybe not the launch</h4><p>The first day of the data already looks like normal traffic.</p></li>
+</ul>
 </div></section>
 <section class='story' id='s03'><div class='sh'><p class='eyebrow'>03 &middot; The pipeline</p><h2>From raw data to this page</h2></div><div class='sb'>
 <div class='g2'>
 <div class='prose'><p>The raw data goes into a local database. Everything after that is built from it, so any mistake can be redone from the start. Automatic checks run after each load, and the run stops if one fails.</p></div>
 <div class='prose'><p>The failure labels come from rules I can read. The statistics are done in R. The aim is one command that rebuilds everything from the raw data.</p></div>
 </div>
-<figure class='fig'><img src='output/figures/pipeline.svg' alt='Pipeline from raw data to report in eight steps'><figcaption>The eight steps. Gold marks the stop point, rust marks the rule-based labels.</figcaption></figure>
+<figure class='fig'><div class='scroll'><img src='output/figures/pipeline.svg' alt='Pipeline from raw data to report in eight steps'></div><figcaption>The eight steps. Gold marks the stop point, rust marks the rule-based labels.</figcaption></figure>
 </div></section>
 <section class='story' id='s04'><div class='sh'><p class='eyebrow'>04 &middot; Users and returns</p><h2>Five choices, and what each one protects against</h2></div><div class='sb'>
 <div class='prose wide'><p>The question depends on two words: user and came back. Each choice below protects the result from a specific mistake.</p></div>
@@ -136,7 +157,7 @@ body:has(.results:target,.results :target) .tab-story{background:none;color:var(
 <div class='card'><p class='cl'>Choice 4</p><h4>A four-week warm-up</h4><p>People first seen in the opening weeks may be old users, not new ones. I removed them from the main result and show the result both ways.</p></div>
 <div class='card'><p class='cl'>Choice 5</p><h4>First chats only</h4><p>Heavy users hit more failures just because they chat more, and they also come back more. The top 1% of keys own about a third of all chats. A first chat gives everyone the same history: none.</p></div>
 </div>
-<figure class='fig'><img src='output/figures/timeline.svg' alt='Timeline showing a chat, its seven-day window, and the three outcomes'><figcaption>What counts as coming back, and who is left out.</figcaption></figure>
+<figure class='fig'><div class='scroll'><img src='output/figures/timeline.svg' alt='Timeline showing a chat, its seven-day window, and the three outcomes'></div><figcaption>What counts as coming back, and who is left out.</figcaption></figure>
 </div></section>
 <section class='story' id='s05'><div class='sh'><p class='eyebrow'>05 &middot; Failure</p><h2>What counts as a bad answer</h2></div><div class='sb'>
 <div class='g2'>
@@ -166,20 +187,20 @@ body:has(.results:target,.results :target) .tab-story{background:none;color:var(
 <p>Picture two people trying the chatbot for the first time. One is told no. The other gets no refusal and no complaint shows up. This chart compares how often people like them started another chat within a week: 27 in 100 against about 39 in 100.</p>
 <p>In the left half, each dot is that share. The line through a dot shows how far off it could be. The two do not overlap. The right half is the same comparison for pushback.</p>
 </div><div class='fm'>
-<figure class='fig'><img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent with no failure flagged. Strong pushback: 36 percent against 37 percent, with a wide range.'><figcaption>How many came back within a week. Higher is better. First chats, English only.</figcaption></figure>
+<figure class='fig'><div class='scroll'><img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent with no failure flagged. Strong pushback: 36 percent against 37 percent, with a wide range.'></div><figcaption>How many came back within a week. Higher is better. First chats, English only.</figcaption></figure>
 </div></div>
 <div class='find'><div class='ft'>
 <h3>Waiting longer does not close the gap</h3>
 <p>Maybe people who were told no just come back later? This chart checks that by following them for 30 days instead of 7.</p>
 <p>Read it left to right: days since the first chat. The higher a line, the more people have come back by that day. The red line (refusal) stays below the green line (no refusal or complaint found) the whole way.</p>
 </div><div class='fm'>
-<figure class='fig'><img src='output/figures/survival_M1.png' alt='Share who have come back over 30 days, refusal against no failure'><figcaption>Share who have come back, day by day. The shading shows how far off each line could be.</figcaption></figure>
+<figure class='fig'><div class='scroll'><img src='output/figures/survival_M1.png' alt='Share who have come back over 30 days, refusal against no failure'></div><figcaption>Share who have come back, day by day. The shading shows how far off each line could be.</figcaption></figure>
 </div></div>
 <div class='find'><div class='ft'>
 <h3>Pushback: I can't tell</h3>
 <p>There are only 103 first chats with strong pushback. After adjusting, the gap is -5.6 points, with a range from -14.9 to +3.7. That range includes no effect and it includes a large drop. This is not a finding of no effect. It is not enough data.</p>
 </div><div class='fm'>
-<figure class='fig'><img src='output/figures/survival_M2.png' alt='Share who have come back over 30 days, strong pushback against no failure'><figcaption>The curves overlap and the band is wide.</figcaption></figure>
+<figure class='fig'><div class='scroll'><img src='output/figures/survival_M2.png' alt='Share who have come back over 30 days, strong pushback against no failure'></div><figcaption>The curves overlap and the band is wide.</figcaption></figure>
 </div></div>
 <div class='find'><div class='ft'>
 <h3>Counting every chat gives a much smaller difference</h3>
@@ -238,15 +259,15 @@ body:has(.results:target,.results :target) .tab-story{background:none;color:var(
 <p><b>Who is counted: 102,565 people, one chat each.</b> I used only each person's first chat, and only if there were 7 more days of data to see whether they came back.</p>
 <p>I left out people who showed up in the first four weeks of the data, because they may have been using the chatbot already. I also left out 103,742 first chats in other languages: my word searches only read English.</p>
 <p>&quot;No failure flagged&quot; means neither search found anything. It does not mean the chat went well, because the searches miss most bad answers.</p>
-<img src='output/figures/funnel.svg' alt='Funnel from 837,972 chats to the groups compared' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<div class='scroll'><img src='output/figures/funnel.svg' alt='Funnel from 837,972 chats to the groups compared' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'></div>
 <h3>2. What counts as coming back</h3>
 <p>Starting a new chat within 7 days after the last message of the first one.</p>
-<img src='output/figures/timeline.svg' alt='Timeline showing came back, did not come back, and left out' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<div class='scroll'><img src='output/figures/timeline.svg' alt='Timeline showing came back, did not come back, and left out' style='display:block;width:100%;max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'></div>
 <h3>3. The answer</h3>
 <p><b>Refusal: fewer people came back.</b> 27 in 100, against about 39 in 100 when no bad answer was found.</p>
 <p><b>Pushback: can't tell.</b> 36 in 100 against 37 in 100. Only 103 people pushed back, which is too few. That does not mean pushback has no effect.</p>
 <p>In the chart, each dot is the share who came back. The line through a dot shows how far off it could be. Left half: refusal. Right half: pushback.</p>
-<img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent. Pushback: 36 percent against 37 percent, with a wide range.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<div class='scroll'><img src='output/figures/return_rates.png' alt='Refusal: 27 percent came back against 39 percent. Pushback: 36 percent against 37 percent, with a wide range.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'></div>
 <h3>4. The same answer as numbers</h3>
 <div class='tw'><table><caption>Pushback needs a second message, so it is compared only with chats of 2 or more turns (a turn is one question and its answer).</caption><tr><th>Group (first chat)</th><th>People</th><th>Came back within 7 days</th><th>Likely range</th></tr><tr><td>No bad answer found</td><td>101,264</td><td>38.7%</td><td>38.4% to 39.0%</td></tr><tr><td>Refusal</td><td>1,199</td><td>27.0%</td><td>24.6% to 29.6%</td></tr><tr><td>No bad answer found, 2 or more turns</td><td>42,081</td><td>37.1%</td><td>36.7% to 37.6%</td></tr><tr><td>Pushback</td><td>103</td><td>35.9%</td><td>27.3% to 45.5%</td></tr></table></div>
 <div class='tw'><table><caption>Similar chats means the same chatbot version, a similar length and the same week.</caption><tr><th>Difference per 100 people</th><th>As counted</th><th>Comparing similar chats</th><th>Likely range</th></tr><tr><td>Refusal</td><td>11.7 fewer</td><td>10.3 fewer</td><td>7.8 to 12.9 fewer</td></tr><tr><td>Pushback</td><td>1.2 fewer</td><td>5.6 fewer</td><td>14.9 fewer to 3.7 more</td></tr></table></div>
@@ -324,10 +345,10 @@ FROM ordered o JOIN nxt n USING (chat_key) CROSS JOIN retention.bounds b;</pre><
 <p><b>How to read the charts:</b> days go left to right. The higher a line, the more people have started another chat by that day. Red is the group with the bad answer, green is the group with none found. The shading shows how far off a line could be. The dashed line marks day 7.</p>
 <h3>1. Refusal: the red line stays lower</h3>
 <p>People who got a no came back less, from the first day to day 30.</p>
-<img src='output/figures/survival_M1.png' alt='Refusal line stays below the no-failure line for 30 days.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<div class='scroll'><img src='output/figures/survival_M1.png' alt='Refusal line stays below the no-failure line for 30 days.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'></div>
 <h3>2. Pushback: can't tell</h3>
 <p>The two lines cross and the red shading is wide, because only 103 people pushed back.</p>
-<img src='output/figures/survival_M2.png' alt='Pushback and no-failure lines overlap; wide shading.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'>
+<div class='scroll'><img src='output/figures/survival_M2.png' alt='Pushback and no-failure lines overlap; wide shading.' style='display:block;width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px'></div>
 <h3>3. The same lines as numbers</h3>
 <div class='tw'><table><caption>Out of 100 people, how many had started another chat by each day. The brackets show the likely range.</caption><tr><th>Group</th><th>Day 1</th><th>Day 3</th><th>Day 7</th><th>Day 14</th><th>Day 30</th></tr><tr><td>Refusal</td><td>24.6% (22.1 to 27.0)</td><td>26.1% (23.6 to 28.5)</td><td>27.0% (24.5 to 29.5)</td><td>27.9% (25.4 to 30.4)</td><td>28.1% (25.5 to 30.6)</td></tr><tr><td>No failure flagged</td><td>34.0% (33.7 to 34.3)</td><td>36.7% (36.4 to 37.0)</td><td>38.7% (38.4 to 39.0)</td><td>39.8% (39.5 to 40.1)</td><td>40.6% (40.3 to 40.9)</td></tr><tr><td>Strong pushback</td><td>30.1% (20.7 to 38.4)</td><td>35.9% (26.0 to 44.5)</td><td>35.9% (26.0 to 44.5)</td><td>37.9% (27.8 to 46.6)</td><td>39.9% (29.6 to 48.7)</td></tr><tr><td>No failure flagged, 2+ turns</td><td>31.0% (30.6 to 31.5)</td><td>34.6% (34.1 to 35.0)</td><td>37.1% (36.7 to 37.6)</td><td>38.5% (38.0 to 38.9)</td><td>39.3% (38.8 to 39.8)</td></tr></table></div>
 <h3>4. How quickly did they come back?</h3>
@@ -353,4 +374,4 @@ FROM ordered o JOIN nxt n USING (chat_key) CROSS JOIN retention.bounds b;</pre><
 <div class='card'><p><b>Time.</b> People near the end of the data have less time to return, so chats without a full 7 days of follow-up are left out.</p></div>
 <div class='card'><p><b>Small groups.</b> Strong pushback has only 103 first chats, so its range is wide.</p></div>
 </div></div></section>
-</div><p class='foot'>Data: <a href='https://huggingface.co/datasets/allenai/WildChat-1M'>WildChat-1M</a> (ODC-BY). Code: <a href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a>.</p></main><script>function go(){var e=document.getElementById(location.hash.slice(1));if(e)setTimeout(function(){e.scrollIntoView({behavior:'instant'})},60)}addEventListener('hashchange',go);addEventListener('load',function(){go();document.fonts.ready.then(go);setTimeout(go,400)})</script></body></html>
+</div><p class='foot'>Data: <a href='https://huggingface.co/datasets/allenai/WildChat-1M'>WildChat-1M</a> (ODC-BY). Code: <a href='https://github.com/pavithra2870/Churn-Trace'>GitHub</a>.</p></main><script>function go(){var e=document.getElementById(location.hash.slice(1));if(e)setTimeout(function(){e.scrollIntoView({behavior:'instant'})},60)}addEventListener('hashchange',go);addEventListener('load',function(){go();document.fonts.ready.then(go);setTimeout(go,400)})</script><script>(function(){var n=document.querySelector('.nav'),b=n.querySelector('.burger');function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}b.addEventListener('click',function(){set(!n.classList.contains('open'))});n.addEventListener('click',function(e){if(e.target.closest('.row a,.brand,.in>a.l'))set(false)});addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})})()</script></body></html>
